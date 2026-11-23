@@ -1,8 +1,8 @@
 /* Service worker: guarda la app en el celular para que abra sin conexión.
    Al publicar cambios, subir el número de VERSION para que los celulares descarguen la nueva. */
-var VERSION = 'ecoplanta-campo-0.2.0';
+var VERSION = 'ecoplanta-campo-0.3.0';
 var ARCHIVOS = ['./', 'index.html', 'manifest.json', 'css/app.css', 'js/config.js', 'js/catalogos_base.js', 'js/ctm12.js',
-  'js/alertas.js', 'js/db.js', 'js/api.js', 'js/resumen.js', 'js/admin.js', 'js/app.js',
+  'js/alertas.js', 'js/db.js', 'js/api.js', 'js/resumen.js', 'js/admin.js', 'js/revision.js', 'js/app.js',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/logo_ecoplanta.png', 'img/fondo.svg', 'img/hojas.svg'];
 
 self.addEventListener('install', function (e) {

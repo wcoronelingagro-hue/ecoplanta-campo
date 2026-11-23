@@ -191,4 +191,28 @@ h3 { text-shadow: 0 1px 0 rgba(255,255,255,.8); }
 .tabla.num td:not(:first-child), .tabla.num th:not(:first-child) { text-align: right; font-variant-numeric: tabular-nums; }
 .tip { position: fixed; z-index: 30; max-width: 260px; padding: 6px 9px; border-radius: 8px; background: #263238; color: #fff; font-size: 12px; pointer-events: none; box-shadow: 0 2px 8px rgba(0,0,0,.3); }
 
+/* ---------- Revisar registros y ficha MFS-1 ---------- */
+.chk { display: flex; align-items: center; gap: 8px; font-size: 14px; margin: 0 0 10px; grid-column: 1 / -1; }
+.chk input { width: 20px; height: 20px; min-height: 0; }
+button.item.reg { display: block; width: 100%; text-align: left; font: inherit; color: var(--texto); cursor: pointer; border-left-color: var(--verde); }
+.item.reg .etq { float: none; margin-left: 6px; font-weight: 600; }
+.tabla.formato { font-size: 11.5px; white-space: nowrap; }
+.tabla.formato tbody tr { cursor: pointer; }
+.tabla.formato tbody tr:active { background: var(--verde-cl); }
+.ficha { background: #fff; border: 1px solid #9E9E9E; border-radius: 8px; overflow: hidden; margin: 10px 0; }
+.ficha-tit { display: flex; align-items: center; gap: 10px; padding: 10px; border-bottom: 1px solid #9E9E9E; }
+.ficha-tit img { width: 84px; height: auto; flex: none; }
+.ficha-tit b { display: block; font-size: 14px; }
+.ficha-tit small { color: var(--suave); font-size: 11px; }
+.ficha-sec { background: #C8E6C9; font-weight: 700; font-size: 12px; padding: 6px 10px; border-bottom: 1px solid #9E9E9E; }
+.ficha-t { width: 100%; border-collapse: collapse; font-size: 13px; }
+.ficha-t th { width: 38%; text-align: left; vertical-align: top; padding: 7px 10px; background: #F5F5F5; border-bottom: 1px solid #E0E0E0; font-weight: 600; }
+.ficha-t td { padding: 7px 10px; border-bottom: 1px solid #E0E0E0; }
+.op { display: inline-block; margin: 1px 6px 1px 0; color: var(--suave); white-space: nowrap; }
+.op.on { color: var(--verde-osc); font-weight: 700; }
+.fotos-rev { display: grid; grid-template-columns: 1fr; gap: 8px; padding: 10px; }
+.fotos-rev img { width: 100%; height: auto; border-radius: 6px; }
+.foto-carga { padding: 30px 10px; text-align: center; background: #F5F5F5; border-radius: 6px; color: var(--suave); font-size: 13px; }
+.ficha-ev { margin: 0; padding: 0 10px 12px; font-size: 13px; white-space: pre-wrap; }
+
 @media (max-width: 360px) { .dos { grid-template-columns: 1fr; } .kpis { grid-template-columns: 1fr 1fr; } }

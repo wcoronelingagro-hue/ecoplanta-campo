@@ -7,7 +7,7 @@
  *
  * Columnas: [lista, valor, dato1, dato2]
  *   TIPO_ACTIVIDAD: dato1 = lista de su catálogo, dato2 = carpeta de las fotos
- *   CAT_FAUNA:      dato1 = grupo biológico
+ *   CAT_FAUNA:      dato1 = grupo biológico, dato2 = nombre científico (vacío si no está confirmado)
  *   TIPO_RESIDUO:   dato1 = destino habitual
  *   MATERIAL:       dato1 = proceso de origen habitual, dato2 = destinos válidos separados por «;»
  */
@@ -20,18 +20,57 @@ var CATALOGO_BASE = [
   ['TIPO_ACTIVIDAD', 'Rescate y liberación de fauna', 'CAT_RESCATE', '05_RESCATE_LIBERACION'],
   ['TIPO_ACTIVIDAD', 'Mantenimiento de barreras físicas', 'CAT_BARRERAS', '06_BARRERAS_FISICAS'],
 
-  ['CAT_FAUNA', 'Alcaraván', 'Ave', ''],
-  ['CAT_FAUNA', 'Andarríos patiamarillo', 'Ave', ''],
-  ['CAT_FAUNA', 'Carpintero buchipecoso', 'Ave', ''],
-  ['CAT_FAUNA', 'Carpintero lineado', 'Ave', ''],
-  ['CAT_FAUNA', 'Gavilán caminero', 'Ave', ''],
-  ['CAT_FAUNA', 'Guacharaca culirroja', 'Ave', ''],
-  ['CAT_FAUNA', 'Reinita amarilla', 'Ave', ''],
-  ['CAT_FAUNA', 'Suelda crestinegra', 'Ave', ''],
-  ['CAT_FAUNA', 'Turpial montañero', 'Ave', ''],
-  ['CAT_FAUNA', 'Volatinero negro', 'Ave', ''],
-  ['CAT_FAUNA', 'Iguana verde', 'Reptil', ''],
+  // Especies de la base MFS-1 (enero a octubre de 2026); nombre científico solo donde las fichas ya lo traen
+  ['CAT_FAUNA', 'Alcaraván', 'Ave', 'Vanellus chilensis'],
+  ['CAT_FAUNA', 'Andarríos patiamarillo', 'Ave', 'Tringa flavipes'],
+  ['CAT_FAUNA', 'Bichofué o bienteveo', 'Ave', 'Pitangus sulphuratus'],
+  ['CAT_FAUNA', 'Canario costeño', 'Ave', ''],
+  ['CAT_FAUNA', 'Caracara', 'Ave', ''],
+  ['CAT_FAUNA', 'Carpintero buchipecoso', 'Ave', 'Colaptes punctigula'],
+  ['CAT_FAUNA', 'Carpintero lineado', 'Ave', 'Dryocopus lineatus'],
+  ['CAT_FAUNA', 'Columbina', 'Ave', ''],
+  ['CAT_FAUNA', 'Corocora negra', 'Ave', ''],
+  ['CAT_FAUNA', 'Corocora roja', 'Ave', ''],
+  ['CAT_FAUNA', 'Garrapatero', 'Ave', ''],
+  ['CAT_FAUNA', 'Gavilán caminero', 'Ave', 'Rupornis magnirostris'],
+  ['CAT_FAUNA', 'Gavilán chimachima', 'Ave', ''],
+  ['CAT_FAUNA', 'Guacharaca culirroja', 'Ave', 'Ortalis ruficauda'],
+  ['CAT_FAUNA', 'Mielero', 'Ave', 'Coereba flaveola'],
+  ['CAT_FAUNA', 'Mirla', 'Ave', 'Turdus sp.'],
+  ['CAT_FAUNA', 'Perdiz de monte', 'Ave', ''],
+  ['CAT_FAUNA', 'Pericos', 'Ave', ''],
+  ['CAT_FAUNA', 'Reinita amarilla', 'Ave', 'Setophaga petechia'],
+  ['CAT_FAUNA', 'Suelda crestinegra', 'Ave', 'Myiozetetes cayanensis'],
+  ['CAT_FAUNA', 'Tortolita común', 'Ave', ''],
+  ['CAT_FAUNA', 'Turpial montañero', 'Ave', 'Icterus chrysater'],
+  ['CAT_FAUNA', 'Volatinero negro', 'Ave', 'Volatinia jacarina'],
+  ['CAT_FAUNA', 'Zorzal', 'Ave', ''],
+  ['CAT_FAUNA', 'Iguana verde', 'Reptil', 'Iguana iguana'],
+  ['CAT_FAUNA', 'Culebra de arena rayada', 'Reptil', ''],
+  ['CAT_FAUNA', 'Falsa coral', 'Reptil', ''],
+  ['CAT_FAUNA', 'Lagarto verde', 'Reptil', ''],
+  ['CAT_FAUNA', 'Morrocoy', 'Reptil', ''],
+  ['CAT_FAUNA', 'Serpiente ojo de gato', 'Reptil', ''],
+  ['CAT_FAUNA', 'Mico', 'Mamífero', ''],
+  ['CAT_FAUNA', 'Murciélago', 'Mamífero', ''],
+  ['CAT_FAUNA', 'Oso hormiguero gigante', 'Mamífero', ''],
+  ['CAT_FAUNA', 'Oso melero', 'Mamífero', ''],
+  ['CAT_FAUNA', 'Ratón de campo', 'Mamífero', ''],
+  ['CAT_FAUNA', 'Sapo', 'Anfibio', 'Rhinella sp.'],
+  ['CAT_FAUNA', 'Tarántula', 'Arácnido', ''],
+  ['CAT_FAUNA', 'Abeja', 'Insecto', ''],
+  ['CAT_FAUNA', 'Avispa', 'Insecto', ''],
+  ['CAT_FAUNA', 'Cigarra o chicharra', 'Insecto', ''],
+  ['CAT_FAUNA', 'Mariposa', 'Insecto', ''],
   ['CAT_FAUNA', 'Otra especie (describir en la observación)', '', ''],
+
+  // Ficha MFS-1: condiciones ambientales
+  ['CONDICIONES', 'Día soleado', '', ''],
+  ['CONDICIONES', 'Día parcialmente nublado', '', ''],
+  ['CONDICIONES', 'Día nublado', '', ''],
+  ['CONDICIONES', 'Llovizna', '', ''],
+  ['CONDICIONES', 'Lluvia', '', ''],
+  ['CONDICIONES', 'Noche', '', ''],
 
   ['CAT_VIVERO', 'Siembra o germinación', '', ''],
   ['CAT_VIVERO', 'Repique o trasplante', '', ''],

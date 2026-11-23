@@ -42,6 +42,15 @@ function vehiculos() {
   return Object.keys(m).sort().map(function (k) { return m[k]; });
 }
 function capacidadDe(placa) { var v = vehiculos().find(function (x) { return x.placa === placa; }); return v ? v.cap : null; }
+/* Coordenadas como en la ficha MFS-1: 5° 6'25.75"N; 72°25'1.93"O */
+function gms(lat, lon) {
+  var f = function (v, pos, neg) {
+    var a = Math.abs(v), g = Math.floor(a), mf = (a - g) * 60, m = Math.floor(mf), s = (mf - m) * 60;
+    if (s >= 59.995) { s = 0; m++; } if (m >= 60) { m = 0; g++; }
+    return g + '°' + (m < 10 ? ' ' : '') + m + "'" + s.toFixed(2) + '"' + (v >= 0 ? pos : neg);
+  };
+  return f(lat, 'N', 'S') + '; ' + f(lon, 'E', 'O');
+}
 function normPlaca(p) { return String(p || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); }
 
 function toast(msg, tipo) {
@@ -379,7 +388,8 @@ VISTAS.inicio = async function () {
     (conAlerta.length ? '<button class="tarjeta alerta-ini" data-ir="pilas">⚠️ ' + conAlerta.length + (conAlerta.length === 1 ? ' pila requiere atención' : ' pilas requieren atención') + ': ' +
       conAlerta.map(function (e) { return esc(e.ubicacion.replace(' (Área 2)', '')) + ' – ' + e.estado.decision; }).join(' · ') + '</button>' : '') +
     '<h3>Registro fotográfico</h3>' +
-    '<div class="mosaico"><button data-ir="foto" class="mos ancho"><span>📷</span>Registro fotográfico<small>Fauna, vivero, fitorremediación, señales, rescate, barreras</small></button></div>' +
+    '<div class="mosaico"><button data-ir="foto" class="mos ancho"><span>📷</span>Registro fotográfico<small>Fauna, vivero, fitorremediación, señales, rescate, barreras</small></button>' +
+    '<button data-ir="revisar" class="mos ancho"><span>🔎</span>Revisar registros<small>' + (Admin.esAdmin() ? 'Ver, corregir y aprobar los registros; formato de avistamientos MFS-1' : 'Ver mis registros enviados') + '</small></button></div>' +
     '<h3>Planillas del área de compostaje</h3>' +
     '<div class="mosaico">' +
     '<button data-ir="entrada" class="mos"><span>⬇️</span>Entradas</button>' +
@@ -410,9 +420,19 @@ VISTAS.foto = function () {
     campo('<span id="etEsp">Especie o actividad</span>', inp('especie', { req: true, list: 'dlEsp', ph: 'Escriba o elija de la lista' }), { req: true }) +
     '<datalist id="dlEsp"></datalist>' +
     campo('Grupo biológico', sel('grupo', GRUPOS), { id: 'cGrupo', hidden: true }) +
+    '<div id="bFauna" hidden>' +
+    campo('Nombre científico', inp('cientifico', { ph: 'Se llena con la especie; corríjalo si hace falta' })) +
+    campo('Actividad registrada', opcionesRadio('actividadReg', ['Avistamiento', 'Ahuyentamiento'], 'Avistamiento'), { req: true }) +
+    campo('Condiciones ambientales', inp('condiciones', { list: 'dlCond', ph: 'Ej.: Día soleado' }), { req: true }) + datalist('dlCond', valores('CONDICIONES')) +
+    '</div>' +
     campo('N.° de individuos o unidades', inp('individuos', { type: 'number', min: 0, step: 1, req: true }), { req: true }) +
+    '<div id="bFauna2" hidden>' +
+    campo('Sexo y edad', inp('sexoEdad', { val: 'N/A', ph: 'Ej.: adulto, hembra; N/A si no se puede determinar' })) +
+    campo('Comportamiento', area('comportamiento', { ph: 'Qué hacía el individuo (posado, alimentándose, en vuelo…)' }), { req: true }) +
+    campo('Estado físico', opcionesRadio('estado', ['Sano', 'Herido', 'Enfermo'], 'Sano'), { req: true }) +
+    '</div>' +
     campo('Sitio o sector', inp('sitio', { list: 'dlSitio', ph: 'Opcional' })) + datalist('dlSitio', valores('SITIO')) +
-    campo('Observación', area('observacion', { ph: 'Qué se observó o qué se hizo' }), { req: true }) +
+    campo('<span id="etObs">Observación</span>', area('observacion', { ph: 'Qué se observó o qué se hizo' }), { req: true }) +
     bloqueFotos('Fotos', true) +
     '<button class="btn grande" type="submit">Guardar registro</button></form>', true);
   var f = $('#f');
@@ -420,19 +440,26 @@ VISTAS.foto = function () {
     var r = fila('TIPO_ACTIVIDAD', f.tipo.value), cat = r ? valores(r[2]) : [];
     $('#dlEsp').innerHTML = cat.map(function (v) { return '<option value="' + esc(v) + '">'; }).join('');
     var fauna = r && (r[2] === 'CAT_FAUNA' || r[2] === 'CAT_RESCATE');
-    $('#etEsp').textContent = fauna ? 'Especie' : 'Actividad';
+    $('#etEsp').textContent = fauna ? 'Especie (nombre común)' : 'Actividad';
     $('#cGrupo').hidden = !fauna;
+    var mfs = !!(r && r[2] === 'CAT_FAUNA');   // fauna silvestre: campos de la ficha MFS-1
+    $('#bFauna').hidden = !mfs; $('#bFauna2').hidden = !mfs;
+    $('#etObs').textContent = mfs ? 'Evidencias (descripción del avistamiento)' : 'Observación';
     S.sucio = true;
   };
   f.especie.onchange = function () {
     var r = fila('CAT_FAUNA', f.especie.value);
     if (r && r[2]) f.grupo.value = r[2];
+    if (r && r[3]) f.cientifico.value = r[3];
   };
   activarFotos(); iniciarGPS();
   f.onsubmit = async function (e) {
     e.preventDefault();
     var d = leer(f);
-    if (!exigir(f, [['tipo de actividad', d.tipo, 'tipo'], ['especie o actividad', d.especie, 'especie'], ['individuos', d.individuos, 'individuos'], ['observación', d.observacion, 'observacion']])) return;
+    var esMfs = !$('#bFauna').hidden;
+    var req = [['tipo de actividad', d.tipo, 'tipo'], ['especie o actividad', d.especie, 'especie'], ['individuos', d.individuos, 'individuos'], ['observación', d.observacion, 'observacion']];
+    if (esMfs) req.push(['grupo biológico', d.grupo, 'grupo'], ['condiciones ambientales', d.condiciones, 'condiciones'], ['comportamiento', d.comportamiento, 'comportamiento']);
+    if (!exigir(f, req)) return;
     if (!S.fotos.length) return toast('Tome al menos una foto.', 'error');
     var pos = S.fotos.find(function (x) { return x.meta.este; }), m = pos ? pos.meta : (posicionActual() || {});
     if (!m.este && !confirm('El registro no tiene coordenadas GPS. ¿Guardarlo así?')) return;
@@ -443,6 +470,11 @@ VISTAS.foto = function () {
       individuos: d.individuos, observacion: d.observacion, sitio: d.sitio, latitud: m.lat || '', longitud: m.lon || '',
       precision_m: m.acc ? Math.round(m.acc) : '', este_ctm12: m.este || '', norte_ctm12: m.norte || '', n_fotos: S.fotos.length
     };
+    if (esMfs) Object.assign(data, {
+      nombre_cientifico: d.cientifico, actividad_registrada: d.actividadReg, condiciones_ambientales: d.condiciones,
+      sexo_edad: d.sexoEdad || 'N/A', comportamiento: d.comportamiento, estado_fisico: d.estado,
+      coordenadas_gms: m.lat != null ? gms(m.lat, m.lon) : ''
+    });
     await guardarPendiente({ id: id, tipo: 'foto', titulo: d.tipo + ' · ' + d.especie, data: data,
       fotos: fotosParaGuardar(id, fecha, hora, tipo ? tipo[3] : 'OTROS') });
     toast('Registro guardado. Se envía al sincronizar.', 'ok');
@@ -866,6 +898,7 @@ VISTAS.pendientes = async function () {
 /* ============================ RESUMEN Y CONFIGURACIÓN (resumen.js, admin.js) ============================ */
 VISTAS.resumen = function () { return Resumen.vista(); };
 VISTAS.config = function () { return Admin.vista(); };
+VISTAS.revisar = function (p) { return Revision.vista(p); };
 
 /* ============================ ARRANQUE ============================ */
 async function iniciar() {

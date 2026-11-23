@@ -79,6 +79,30 @@ var API = (function () {
       var s = almacenDemo(); s.config = Object.assign(s.config || {}, valores); guardarDemo(s);
       return { config: Object.assign(datosBase().config, s.config) };
     },
+    listarRegistros: async function (mes) {
+      await esperar(250);
+      var s = almacenDemo(), n = {};
+      var regs = s.registros.filter(function (r) { return r.tipo === 'foto' && (!mes || String(r.data.fecha || '').indexOf(mes) === 0); })
+        .map(function (r) {
+          var o = Object.assign({ id: r.id, revisado: 'No' }, r.data);
+          if (/fauna silvestre/i.test(o.tipo_actividad)) { var k = String(o.fecha).slice(0, 7); n[k] = (n[k] || 0) + 1; o.ficha = 'Avistamiento ' + n[k]; }
+          o.foto_ids = []; return o;
+        });
+      regs.sort(function (a, b) { return (b.fecha + b.hora).localeCompare(a.fecha + a.hora); });
+      return { registros: regs, admin: true };
+    },
+    verFoto: async function () { throw Object.assign(new Error('En modo demostración las fotos no se guardan en un servidor.'), { codigo: 'ERROR' }); },
+    revisarRegistro: async function (id, cambios) {
+      await esperar(200);
+      var s = almacenDemo(), r = s.registros.find(function (x) { return x.id === id; });
+      if (r) { Object.assign(r.data, cambios); if (cambios.revisado === 'Sí') r.data.revisado_por = 'Administrador de prueba'; guardarDemo(s); }
+      return { guardado: true };
+    },
+    eliminarRegistro: async function (id) {
+      await esperar(200);
+      var s = almacenDemo(); s.registros = s.registros.filter(function (x) { return x.id !== id; }); guardarDemo(s);
+      return { eliminado: true };
+    },
     guardarCatalogo: async function (item) {
       await esperar(200);
       var s = almacenDemo(); s.catalogo = s.catalogo || [];
@@ -131,6 +155,10 @@ var API = (function () {
     usuarios: function (token) { return demo ? Demo.usuarios() : llamar('usuarios', {}, token); },
     guardarUsuario: function (token, d) { return demo ? Demo.guardarUsuario(d) : llamar('guardarUsuario', { datosUsuario: d }, token); },
     guardarConfig: function (token, v) { return demo ? Demo.guardarConfig(v) : llamar('guardarConfig', { valores: v }, token); },
-    guardarCatalogo: function (token, item) { return demo ? Demo.guardarCatalogo(item) : llamar('guardarCatalogo', { item: item }, token); }
+    guardarCatalogo: function (token, item) { return demo ? Demo.guardarCatalogo(item) : llamar('guardarCatalogo', { item: item }, token); },
+    listarRegistros: function (token, mes) { return demo ? Demo.listarRegistros(mes) : llamar('listarRegistros', { mes: mes }, token, 60000); },
+    verFoto: function (token, fileId) { return demo ? Demo.verFoto() : llamar('verFoto', { fileId: fileId }, token, 90000); },
+    revisarRegistro: function (token, id, cambios) { return demo ? Demo.revisarRegistro(id, cambios) : llamar('revisarRegistro', { id: id, cambios: cambios }, token); },
+    eliminarRegistro: function (token, id) { return demo ? Demo.eliminarRegistro(id) : llamar('eliminarRegistro', { id: id }, token); }
   };
 })();
